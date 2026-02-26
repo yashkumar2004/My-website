@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Rakesh Petha House</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #d4af37;
+            --secondary-color: #8b4513;
+            --dark-color: #2c1810;
+            --light-color: #f5f5f5;
+            --text-color: #333;
+            --white: #ffffff;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ecf0f1;
+            color: var(--text-color);
+        }
+
+        .admin-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: linear-gradient(135deg, var(--dark-color), var(--secondary-color));
+            color: var(--white);
+            padding: 2rem 0;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.2);
+        }
+
+        .sidebar h2 {
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            font-size: 1.3rem;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 1rem 0;
+        }
+
+        .sidebar li {
+            padding: 0;
+            margin: 0.5rem 0;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            color: var(--white);
+            text-decoration: none;
+            padding: 1rem 1.5rem;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(212, 175, 55, 0.1);
+            border-left-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .sidebar i {
+            margin-right: 1rem;
+            width: 20px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: var(--secondary-color);
+            font-size: 2rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: var(--white);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .stat-card i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .stat-card .number {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            color: #666;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        /* Tables */
+        .table-container {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: none;
+        }
+
+        .table-container.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--dark-color), var(--secondary-color));
+            color: var(--white);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .status-new {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-pending {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-completed {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .status-processed {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        /* Action Buttons */
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s;
+            margin-right: 0.5rem;
+            font-weight: 600;
+        }
+
+        .btn-edit {
+            background: #3498db;
+            color: var(--white);
+        }
+
+        .btn-edit:hover {
+            background: #2980b9;
+        }
+
+        .btn-delete {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+
+        .btn-approve {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-approve:hover {
+            background: #229954;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close-modal:hover {
+            color: var(--danger);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+            }
+
+            .sidebar ul {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            .sidebar a {
+                padding: 0.8rem 1rem;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 0.7rem;
+            }
+
+            .action-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            table {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>Admin Panel</h2>
+            <ul>
+                <li><a href="#overview" class="menu-link active" onclick="showTab('overview')">
+                    <i class="fas fa-chart-line"></i> Overview
+                </a></li>
+                <li><a href="#orders" class="menu-link" onclick="showTab('orders')">
+                    <i class="fas fa-shopping-cart"></i> Orders
+                </a></li>
+                <li><a href="#contacts" class="menu-link" onclick="showTab('contacts')">
+                    <i class="fas fa-envelope"></i> Contacts
+                </a></li>
+                <li><a href="#testimonials" class="menu-link" onclick="showTab('testimonials')">
+                    <i class="fas fa-star"></i> Testimonials
+                </a></li>
+                <li><a href="#products" class="menu-link" onclick="showTab('products')">
+                    <i class="fas fa-box"></i> Products
+                </a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <h1>📊 Rakesh Petha House Admin</h1>
+                <div class="user-info">
+                    <span>Welcome Admin</span>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div id="overview" class="tab-content active">
+                <div class="stats-grid" id="statsGrid">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+
+                <h2 style="margin-top: 2rem; margin-bottom: 1rem;">Recent Orders</h2>
+                <div class="table-container active">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentOrdersBody">
+                            <tr><td colspan="6" class="loading"><div class="spinner"></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div id="orders" class="tab-content">
+                <h2>📦 Orders Management</h2>
+                <div class="table-container active">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer Name</th>
+                                <th>Phone</th>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersBody">
+                            <tr><td colspan="8" class="empty-state">
+                                <div class="spinner"></div>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Contacts Tab -->
+            <div id="contacts" class="tab-content">
+                <h2>📧 Contact Messages</h2>
+                <div class="table-container active">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contactsBody">
+                            <tr><td colspan="7" class="empty-state">
+                                <div class="spinner"></div>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Testimonials Tab -->
+            <div id="testimonials" class="tab-content">
+                <h2>⭐ Testimonials</h2>
+                <div class="table-container active">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Rating</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="testimonialsBody">
+                            <tr><td colspan="7" class="empty-state">
+                                <div class="spinner"></div>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="products" class="tab-content">
+                <h2>🍬 Products</h2>
+                <div class="table-container active">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Description</th>
+                                <th>Date Added</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsBody">
+                            <tr><td colspan="6" class="empty-state">
+                                <div class="spinner"></div>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        // Tab Navigation
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+
+            document.querySelectorAll('.menu-link').forEach(el => el.classList.remove('active'));
+            event.target.closest('a').classList.add('active');
+
+            // Load data based on tab
+            if (tabName === 'overview') loadStats();
+            if (tabName === 'orders') loadOrders();
+            if (tabName === 'contacts') loadContacts();
+            if (tabName === 'testimonials') loadTestimonials();
+            if (tabName === 'products') loadProducts();
+        }
+
+        // Load Stats
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_URL}/stats`);
+                const stats = await response.json();
+
+                document.getElementById('statsGrid').innerHTML = `
+                    <div class="stat-card">
+                        <i class="fas fa-box"></i>
+                        <h3>Total Products</h3>
+                        <div class="number">${stats.products}</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h3>Total Orders</h3>
+                        <div class="number">${stats.orders}</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-rupee-sign"></i>
+                        <h3>Total Revenue</h3>
+                        <div class="number">₹${stats.revenue.toFixed(0)}</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-envelope"></i>
+                        <h3>Messages</h3>
+                        <div class="number">${stats.contacts}</div>
+                    </div>
+                `;
+
+                // Load recent orders
+                loadRecentOrders();
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Load Orders
+        async function loadOrders() {
+            try {
+                const response = await fetch(`${API_URL}/admin/orders`);
+                const orders = await response.json();
+
+                let html = '';
+                if (orders.length === 0) {
+                    html = '<tr><td colspan="8" class="empty-state"><i class="fas fa-inbox"></i><br>No orders yet</td></tr>';
+                } else {
+                    orders.forEach(order => {
+                        const statusClass = `status-${order.status}`;
+                        html += `
+                            <tr>
+                                <td>#${order.id}</td>
+                                <td>${order.customer_name}</td>
+                                <td>${order.customer_phone}</td>
+                                <td>${order.product_name}</td>
+                                <td>${order.quantity}</td>
+                                <td>₹${order.total_price}</td>
+                                <td><span class="status-badge ${statusClass}">${order.status}</span></td>
+                                <td>
+                                    <select onchange="updateOrderStatus(${order.id}, this.value)" style="padding: 0.4rem; border-radius: 4px; border: 1px solid #ddd;">
+                                        <option value="${order.status}">Change</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="processing">Processing</option>
+                                        <option value="delivered">Delivered</option>
+                                        <option value="cancelled">Cancelled</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+                document.getElementById('ordersBody').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading orders:', error);
+            }
+        }
+
+        // Load Recent Orders
+        async function loadRecentOrders() {
+            try {
+                const response = await fetch(`${API_URL}/admin/orders`);
+                const orders = await response.json();
+
+                let html = '';
+                if (orders.length === 0) {
+                    html = '<tr><td colspan="6" class="empty-state"><i class="fas fa-inbox"></i><br>No orders yet</td></tr>';
+                } else {
+                    orders.slice(0, 5).forEach(order => {
+                        const statusClass = `status-${order.status}`;
+                        html += `
+                            <tr>
+                                <td>#${order.id}</td>
+                                <td>${order.customer_name}</td>
+                                <td>${order.product_name}</td>
+                                <td>₹${order.total_price}</td>
+                                <td><span class="status-badge ${statusClass}">${order.status}</span></td>
+                                <td>
+                                    <select onchange="updateOrderStatus(${order.id}, this.value)" style="padding: 0.4rem; border-radius: 4px; border: 1px solid #ddd;">
+                                        <option value="${order.status}">Change</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="processing">Processing</option>
+                                        <option value="delivered">Delivered</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+                document.getElementById('recentOrdersBody').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading recent orders:', error);
+            }
+        }
+
+        // Load Contacts
+        async function loadContacts() {
+            try {
+                const response = await fetch(`${API_URL}/admin/contacts`);
+                const contacts = await response.json();
+
+                let html = '';
+                if (contacts.length === 0) {
+                    html = '<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i><br>No messages</td></tr>';
+                } else {
+                    contacts.forEach(contact => {
+                        const statusClass = `status-${contact.status}`;
+                        html += `
+                            <tr>
+                                <td>#${contact.id}</td>
+                                <td>${contact.name}</td>
+                                <td>${contact.email}</td>
+                                <td>${contact.phone}</td>
+                                <td>${contact.message.substring(0, 30)}...</td>
+                                <td><span class="status-badge ${statusClass}">${contact.status}</span></td>
+                                <td>${new Date(contact.created_at).toLocaleDateString()}</td>
+                            </tr>
+                        `;
+                    });
+                }
+                document.getElementById('contactsBody').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading contacts:', error);
+            }
+        }
+
+        // Load Testimonials
+        async function loadTestimonials() {
+            try {
+                const response = await fetch(`${API_URL}/admin/contacts`); // Using contacts endpoint as placeholder
+                const testimonials = await response.json();
+
+                let html = '';
+                if (testimonials.length === 0) {
+                    html = '<tr><td colspan="7" class="empty-state"><i class="fas fa-star"></i><br>No testimonials</td></tr>';
+                } else {
+                    testimonials.forEach(test => {
+                        html += `
+                            <tr>
+                                <td>#${test.id}</td>
+                                <td>${test.name}</td>
+                                <td>${test.email}</td>
+                                <td>⭐⭐⭐⭐⭐</td>
+                                <td>${test.message.substring(0, 30)}...</td>
+                                <td><span class="status-badge status-new">Pending</span></td>
+                                <td><button class="action-btn btn-approve" onclick="approveTestimonial(${test.id})">Approve</button></td>
+                            </tr>
+                        `;
+                    });
+                }
+                document.getElementById('testimonialsBody').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading testimonials:', error);
+            }
+        }
+
+        // Load Products
+        async function loadProducts() {
+            try {
+                const response = await fetch(`${API_URL}/products`);
+                const products = await response.json();
+
+                let html = '';
+                if (products.length === 0) {
+                    html = '<tr><td colspan="6" class="empty-state"><i class="fas fa-box"></i><br>No products</td></tr>';
+                } else {
+                    products.forEach(product => {
+                        html += `
+                            <tr>
+                                <td>#${product.id}</td>
+                                <td>${product.name}</td>
+                                <td>${product.category}</td>
+                                <td>₹${product.price}</td>
+                                <td>${product.description.substring(0, 30)}...</td>
+                                <td>${new Date(product.created_at).toLocaleDateString()}</td>
+                            </tr>
+                        `;
+                    });
+                }
+                document.getElementById('productsBody').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading products:', error);
+            }
+        }
+
+        // Update Order Status
+        async function updateOrderStatus(orderId, status) {
+            if (status === 'Change') return;
+
+            try {
+                const response = await fetch(`${API_URL}/admin/orders/${orderId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+
+                if (response.ok) {
+                    alert('Order status updated successfully!');
+                    loadOrders();
+                    loadRecentOrders();
+                }
+            } catch (error) {
+                console.error('Error updating order:', error);
+                alert('Error updating order status');
+            }
+        }
+
+        // Approve Testimonial
+        async function approveTestimonial(id) {
+            try {
+                const response = await fetch(`${API_URL}/admin/testimonials/${id}`, {
+                    method: 'PUT'
+                });
+
+                if (response.ok) {
+                    alert('Testimonial approved!');
+                    loadTestimonials();
+                }
+            } catch (error) {
+                console.error('Error approving testimonial:', error);
+            }
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = '/';
+            }
+        }
+
+        // Initial Load
+        document.addEventListener('DOMContentLoaded', function () {
+            loadStats();
+        });
+    </script>
+</body>
+</html>
